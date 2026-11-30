@@ -1,0 +1,78 @@
+---
+import '@styles/global.css';
+import Footer from '@components/Footer.astro';
+import Header from '@components/Header.astro';
+import { siteConfig } from '@data/site';
+import { getUi } from '@data/ui';
+import { LOCALES, type Locale } from '@shared/i18n/locale';
+import { withBase } from '@shared/config/base';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Locale;
+  /** Ruta de la misma página en cada idioma (ya con base path). */
+  alternates?: Partial<Record<Locale, string>>;
+  ogType?: 'website' | 'article';
+}
+
+const { title, description, lang, alternates = {}, ogType = 'website' } = Astro.props;
+const ui = getUi(lang);
+const fullTitle = title === siteConfig.name ? title : `${title} · ${siteConfig.name}`;
+const absoluta = (ruta: string): string => (Astro.site ? new URL(ruta, Astro.site).href : ruta);
+const canonical = Astro.site ? absoluta(Astro.url.pathname) : undefined;
+const otroIdioma = LOCALES.find((codigo) => codigo !== lang);
+const alternatePath = otroIdioma ? alternates[otroIdioma] : undefined;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {
+      LOCALES.map(
+        (codigo) =>
+          alternates[codigo] && (
+            <link rel="alternate" hreflang={codigo} href={absoluta(alternates[codigo])} />
+          ),
+      )
+    }
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:locale" content={lang} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="color-scheme" content="light dark" />
+    <!-- Se ejecuta antes de pintar para evitar el parpadeo de tema. La lógica probada vive en shared/theme. -->
+    <script is:inline>
+      (function () {
+        try {
+          const guardado = localStorage.getItem('tema');
+          const tema =
+            guardado === 'claro' || guardado === 'oscuro'
+              ? guardado
+              : matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'oscuro'
+                : 'claro';
+          document.documentElement.dataset.tema = tema;
+        } catch {
+          /* sin almacenamiento: se usa la preferencia del sistema vía CSS */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">{ui.skip}</a>
+    <Header lang={lang} alternatePath={alternatePath} />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

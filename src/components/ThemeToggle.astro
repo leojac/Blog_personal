@@ -1,0 +1,73 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<!-- Ambos iconos viven en el DOM; el CSS muestra uno según data-tema. El JS solo cambia el atributo. -->
+<button type="button" class="tema" data-theme-toggle aria-label={label} title={label}>
+  <span class="icono icono-sol"><Sun size={20} /></span>
+  <span class="icono icono-luna"><Moon size={20} /></span>
+</button>
+
+<style>
+  .tema {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--color-borde);
+    border-radius: 999px;
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    cursor: pointer;
+  }
+
+  .tema:hover {
+    background: var(--color-superficie-2);
+  }
+
+  .icono {
+    display: none;
+  }
+
+  /* Claro: se ofrece la luna. Oscuro: se ofrece el sol. */
+  :global(:root:not([data-tema='oscuro'])) .icono-luna {
+    display: inline-flex;
+  }
+
+  :global(:root[data-tema='oscuro']) .icono-sol {
+    display: inline-flex;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-tema])) .icono-luna {
+      display: none;
+    }
+
+    :global(:root:not([data-tema])) .icono-sol {
+      display: inline-flex;
+    }
+  }
+</style>
+
+<script>
+  import { getStorage, nextTheme, resolveTheme, saveTheme } from '@shared/theme/theme';
+
+  const root = document.documentElement;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const prefiereOscuro = matchMedia('(prefers-color-scheme: dark)').matches;
+      const actual = resolveTheme(root.dataset.tema, prefiereOscuro);
+      const siguiente = nextTheme(actual);
+      root.dataset.tema = siguiente;
+      saveTheme(getStorage(), siguiente);
+    });
+  });
+</script>

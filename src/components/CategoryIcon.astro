@@ -1,0 +1,22 @@
+---
+import { BrainCircuit, Database, FileSpreadsheet, Terminal } from '@lucide/astro';
+import type { CategoryId } from '@data/categories';
+
+interface Props {
+  categoria: CategoryId;
+  size?: number;
+}
+
+// Mapa explícito: solo se empaquetan los iconos que se usan.
+const ICONOS: Record<CategoryId, typeof FileSpreadsheet> = {
+  excel: FileSpreadsheet,
+  python: Terminal,
+  'machine-learning': BrainCircuit,
+  sql: Database,
+};
+
+const { categoria, size = 16 } = Astro.props;
+const Icono = ICONOS[categoria];
+---
+
+<Icono size={size} />

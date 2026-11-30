@@ -1,0 +1,258 @@
+---
+import { getCollection, render } from 'astro:content';
+import { ArrowLeft } from '@lucide/astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import CategoryChip from '@components/CategoryChip.astro';
+import CategoryIcon from '@components/CategoryIcon.astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getUi } from '@data/ui';
+import { relatedArticles, toSummary } from '@shared/articles/summary';
+import { formatDate, toIsoDate } from '@shared/format/date';
+import { LOCALES, type Locale, isLocale, localizedPath } from '@shared/i18n/locale';
+
+export async function getStaticPaths() {
+  const entradas = await getCollection('articles', ({ data }) => !data.draft);
+  const resumenes = entradas.map((entrada) => toSummary(entrada));
+
+  return entradas.flatMap((entrada, i) => {
+    const resumen = resumenes[i];
+    if (!resumen || !isLocale(resumen.lang)) return [];
+    const mismoIdioma = resumenes.filter((otro) => otro.lang === resumen.lang);
+    return [
+      {
+        params: { lang: resumen.lang, slug: resumen.slug },
+        props: {
+          entrada,
+          resumen,
+          lang: resumen.lang,
+          relacionados: relatedArticles(mismoIdioma, resumen),
+          idiomasDisponibles: resumenes
+            .filter((otro) => otro.slug === resumen.slug)
+            .map((otro) => otro.lang),
+        },
+      },
+    ];
+  });
+}
+
+const { entrada, resumen, relacionados, idiomasDisponibles } = Astro.props;
+const lang: Locale = Astro.props.lang;
+const ui = getUi(lang);
+const { Content } = await render(entrada);
+
+const alternates = Object.fromEntries(
+  LOCALES.filter((codigo) => idiomasDisponibles.includes(codigo)).map((codigo) => [
+    codigo,
+    localizedPath(codigo, `articles/${resumen.slug}/`),
+  ]),
+);
+---
+
+<BaseLayout
+  title={resumen.title}
+  description={resumen.description}
+  lang={lang}
+  alternates={alternates}
+  ogType="article"
+>
+  <article class="articulo">
+    <div class="contenedor">
+      <a class="volver" href={localizedPath(lang)}>
+        <ArrowLeft size={16} />
+        {ui.article.back}
+      </a>
+
+      <header class="encabezado">
+        <CategoryChip categoria={resumen.category} lang={lang} />
+        <h1>{resumen.title}</h1>
+        <p class="subtitulo">{resumen.description}</p>
+        <p class="meta">
+          <time datetime={toIsoDate(resumen.date)}>{formatDate(resumen.date, lang)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{resumen.minutes} {ui.article.minRead}</span>
+        </p>
+      </header>
+
+      <div class={`portada cat-degradado chip-${resumen.category}`} aria-hidden="true">
+        <CategoryIcon categoria={resumen.category} size={88} />
+      </div>
+    </div>
+
+    <div class="contenedor lectura">
+      <div class="prosa">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  {
+    relacionados.length > 0 && (
+      <section class="contenedor relacionados" aria-labelledby="titulo-relacionados">
+        <h2 id="titulo-relacionados">{ui.article.related}</h2>
+        <div class="rejilla">
+          {relacionados.map((articulo) => (
+            <ArticleCard article={articulo} lang={lang} nivel={3} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .articulo {
+    padding-block: 2rem 0;
+  }
+
+  .volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-texto-suave);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .volver:hover {
+    color: var(--color-texto);
+    text-decoration: underline;
+  }
+
+  .encabezado {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    max-width: 48rem;
+    padding-block: 1.5rem 2rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3rem);
+  }
+
+  .subtitulo {
+    margin: 0;
+    color: var(--color-texto-suave);
+    font-size: 1.2rem;
+  }
+
+  .meta {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--color-texto-suave);
+    font-size: 0.9rem;
+  }
+
+  .portada {
+    display: grid;
+    place-items: center;
+    height: clamp(10rem, 28vw, 18rem);
+    border-radius: var(--radio);
+  }
+
+  .lectura {
+    padding-block: 2.5rem 0;
+  }
+
+  .prosa {
+    max-width: var(--ancho-lectura);
+    margin-inline: auto;
+    font-family: var(--fuente-serif);
+    font-size: 1.15rem;
+    line-height: 1.8;
+  }
+
+  .prosa :global(h2) {
+    margin: 2.5rem 0 0.75rem;
+    font-family: var(--fuente-sans);
+    font-size: 1.5rem;
+  }
+
+  .prosa :global(p),
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    margin-block: 0 1.25rem;
+  }
+
+  .prosa :global(li) {
+    margin-block-end: 0.35rem;
+  }
+
+  .prosa :global(code) {
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.3rem;
+    background: var(--color-superficie-2);
+    font-family: var(--fuente-mono);
+    font-size: 0.9em;
+  }
+
+  .prosa :global(pre) {
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .prosa :global(pre code) {
+    padding: 0;
+    background: none;
+  }
+
+  /* Shiki entrega variables para ambos temas; aquí se elige según data-tema. */
+  .prosa :global(.astro-code),
+  .prosa :global(.astro-code span) {
+    background-color: var(--shiki-light-bg);
+    color: var(--shiki-light);
+  }
+
+  :global(:root[data-tema='oscuro']) .prosa :global(.astro-code),
+  :global(:root[data-tema='oscuro']) .prosa :global(.astro-code span) {
+    background-color: var(--shiki-dark-bg);
+    color: var(--shiki-dark);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-tema])) .prosa :global(.astro-code),
+    :global(:root:not([data-tema])) .prosa :global(.astro-code span) {
+      background-color: var(--shiki-dark-bg);
+      color: var(--shiki-dark);
+    }
+  }
+
+  .prosa :global(table) {
+    width: 100%;
+    margin-block-end: 1.5rem;
+    border-collapse: collapse;
+    font-family: var(--fuente-sans);
+    font-size: 0.95rem;
+  }
+
+  .prosa :global(th),
+  .prosa :global(td) {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-borde);
+    text-align: start;
+  }
+
+  .prosa :global(th) {
+    background: var(--color-superficie-2);
+  }
+
+  .relacionados {
+    margin-block-start: 4rem;
+  }
+
+  .relacionados h2 {
+    margin-block-end: 1.25rem;
+  }
+
+  .rejilla {
+    display: grid;
+    gap: 1rem;
+  }
+</style>

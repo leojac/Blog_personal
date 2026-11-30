@@ -1,0 +1,17 @@
+---
+import CategoryIcon from '@components/CategoryIcon.astro';
+import { type CategoryId, categoryLabel } from '@data/categories';
+import type { Locale } from '@shared/i18n/locale';
+
+interface Props {
+  categoria: CategoryId;
+  lang: Locale;
+}
+
+const { categoria, lang } = Astro.props;
+---
+
+<span class={`chip chip-${categoria}`}>
+  <CategoryIcon categoria={categoria} size={16} />
+  {categoryLabel(categoria, lang)}
+</span>

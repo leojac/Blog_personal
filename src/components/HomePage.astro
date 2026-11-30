@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleExplorer from '@components/ArticleExplorer.astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { siteConfig } from '@data/site';
+import { getUi } from '@data/ui';
+import { sortByDateDesc, toSummary } from '@shared/articles/summary';
+import { LOCALES, type Locale, localizedPath } from '@shared/i18n/locale';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = getUi(lang);
+
+const entradas = await getCollection('articles', ({ data }) => !data.draft);
+const articulos = sortByDateDesc(
+  entradas.map((entrada) => toSummary(entrada)).filter((resumen) => resumen.lang === lang),
+);
+
+const alternates = Object.fromEntries(LOCALES.map((codigo) => [codigo, localizedPath(codigo)]));
+---
+
+<BaseLayout
+  title={siteConfig.name}
+  description={ui.home.description}
+  lang={lang}
+  alternates={alternates}
+>
+  <div class="contenedor">
+    <ArticleExplorer articles={articulos} lang={lang} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,185 @@
+/* Tokens de tema. El atributo data-tema lo fija un script mínimo en <head>. */
+:root {
+  --fuente-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', roboto, sans-serif;
+  --fuente-serif: 'Iowan Old Style', 'Palatino Linotype', georgia, serif;
+  --fuente-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
+  --radio: 0.75rem;
+
+  color-scheme: light;
+
+  --ancho-pagina: 72rem;
+  --ancho-lectura: 42rem;
+  --color-fondo: #f6f6f9;
+  --color-superficie: #fff;
+  --color-superficie-2: #ececf2;
+  --color-borde: #dcdce6;
+  --color-texto: #16171d;
+  --color-texto-suave: #565868;
+  --color-acento: #3f4fd1;
+  --color-campo: #fff;
+  --color-sombra: rgb(20 22 40 / 8%);
+  --cat-excel: #4ade80;
+  --cat-python: #60a5fa;
+  --cat-machine-learning: #c084fc;
+  --cat-sql: #fb923c;
+  --cat-texto: #10121a;
+}
+
+:root[data-tema='oscuro'] {
+  --color-fondo: #23242d;
+  --color-superficie: #2c2d38;
+  --color-superficie-2: #353645;
+  --color-borde: #3d3e4e;
+  --color-texto: #f4f4f7;
+  --color-texto-suave: #b0b2c0;
+  --color-acento: #8b98ff;
+  --color-campo: #fff;
+  --color-sombra: rgb(0 0 0 / 35%);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    --color-fondo: #23242d;
+    --color-superficie: #2c2d38;
+    --color-superficie-2: #353645;
+    --color-borde: #3d3e4e;
+    --color-texto: #f4f4f7;
+    --color-texto-suave: #b0b2c0;
+    --color-acento: #8b98ff;
+    --color-campo: #fff;
+    --color-sombra: rgb(0 0 0 / 35%);
+
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-sans);
+  line-height: 1.6;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+a {
+  color: var(--color-acento);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.contenedor {
+  width: min(100% - 2rem, var(--ancho-pagina));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.saltar {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-acento);
+  color: var(--color-fondo);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+}
+
+/* Etiquetas de categoría: cada una fija --cat y el resto se hereda. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.7rem 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--cat, var(--color-superficie-2));
+  color: var(--cat-texto);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.chip-excel {
+  --cat: var(--cat-excel);
+}
+
+.chip-python {
+  --cat: var(--cat-python);
+}
+
+.chip-machine-learning {
+  --cat: var(--cat-machine-learning);
+}
+
+.chip-sql {
+  --cat: var(--cat-sql);
+}
+
+.cat-degradado {
+  background: linear-gradient(
+    135deg,
+    var(--cat),
+    color-mix(in srgb, var(--cat) 45%, var(--color-fondo))
+  );
+  color: var(--cat-texto);
+}
+
+/* Animaciones y transiciones solo para quien no pidió reducir el movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  a,
+  button,
+  input {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+}

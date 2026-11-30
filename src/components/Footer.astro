@@ -1,0 +1,62 @@
+---
+import GithubIcon from '@components/icons/GithubIcon.astro';
+import { siteConfig } from '@data/site';
+import { getUi } from '@data/ui';
+import type { Locale } from '@shared/i18n/locale';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = getUi(lang);
+---
+
+<footer class="pie">
+  <div class="contenedor pie-interior">
+    <p>
+      <strong>{siteConfig.name}</strong> · {siteConfig.author}
+    </p>
+    <p class="suave">{ui.footer.text}</p>
+    <a
+      href={siteConfig.githubUrl}
+      target="_blank"
+      rel="noopener"
+      aria-label={ui.nav.github}
+      title={ui.nav.github}
+    >
+      <GithubIcon size={20} />
+    </a>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    margin-block-start: 4rem;
+    border-block-start: 1px solid var(--color-borde);
+  }
+
+  .pie-interior {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .suave {
+    margin-inline-end: auto;
+    color: var(--color-texto-suave);
+  }
+
+  a {
+    display: inline-grid;
+    place-items: center;
+    color: var(--color-texto);
+  }
+</style>

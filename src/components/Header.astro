@@ -1,0 +1,161 @@
+---
+import { House, Languages, Search } from '@lucide/astro';
+import GithubIcon from '@components/icons/GithubIcon.astro';
+import ThemeToggle from '@components/ThemeToggle.astro';
+import { siteConfig } from '@data/site';
+import { getUi } from '@data/ui';
+import { type Locale, localizedPath, otherLocale } from '@shared/i18n/locale';
+
+interface Props {
+  lang: Locale;
+  /** Ruta de esta misma página en el otro idioma; si no existe, se va al inicio del otro idioma. */
+  alternatePath?: string;
+}
+
+const { lang, alternatePath } = Astro.props;
+const ui = getUi(lang);
+const otro = otherLocale(lang);
+const inicio = localizedPath(lang);
+const rutaOtroIdioma = alternatePath ?? localizedPath(otro);
+---
+
+<header class="cabecera">
+  <div class="contenedor cabecera-interior">
+    <a class="boton-icono" href={inicio} aria-label={ui.nav.home} title={ui.nav.home}>
+      <House size={24} />
+    </a>
+
+    <form class="busqueda" role="search" method="get" action={inicio}>
+      <label class="visually-hidden" for="buscar">{ui.search.label}</label>
+      <input
+        id="buscar"
+        name="q"
+        type="search"
+        placeholder={ui.search.placeholder}
+        autocomplete="off"
+        data-search-input
+      />
+      <button type="submit" class="busqueda-enviar" aria-label={ui.search.submit}>
+        <Search size={20} />
+      </button>
+    </form>
+
+    <a
+      class="boton-icono"
+      href={siteConfig.githubUrl}
+      target="_blank"
+      rel="noopener"
+      aria-label={ui.nav.github}
+      title={ui.nav.github}
+    >
+      <GithubIcon size={22} />
+    </a>
+
+    <ThemeToggle label={ui.nav.theme} />
+
+    <a class="idioma" href={rutaOtroIdioma} hreflang={otro} lang={otro} title={ui.nav.language}>
+      <Languages size={18} />
+      <span>{getUi(otro).languageName}</span>
+    </a>
+  </div>
+</header>
+
+<style>
+  .cabecera {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    border-block-end: 1px solid var(--color-borde);
+    background: color-mix(in srgb, var(--color-fondo) 92%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .cabecera-interior {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+  }
+
+  .boton-icono {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    color: var(--color-texto);
+  }
+
+  .boton-icono:hover {
+    background: var(--color-superficie-2);
+  }
+
+  .busqueda {
+    position: relative;
+    flex: 1;
+    max-width: 22rem;
+    margin-inline-start: auto;
+  }
+
+  .busqueda input {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 2.75rem 0 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: var(--color-campo);
+    color: #16171d;
+    font: inherit;
+  }
+
+  .busqueda input::placeholder {
+    color: #6a6c7c;
+  }
+
+  .busqueda-enviar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    border: 0;
+    background: none;
+    color: #16171d;
+    cursor: pointer;
+  }
+
+  .idioma {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.5rem;
+    padding-inline: 0.8rem;
+    border-radius: 0.5rem;
+    background: var(--color-superficie-2);
+    color: var(--color-texto);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .idioma:hover {
+    background: var(--color-borde);
+  }
+
+  @media (width < 40rem) {
+    .cabecera-interior {
+      flex-wrap: wrap;
+    }
+
+    .busqueda {
+      order: 5;
+      flex-basis: 100%;
+      max-width: none;
+    }
+
+    .boton-icono:first-child {
+      margin-inline-end: auto;
+    }
+  }
+</style>

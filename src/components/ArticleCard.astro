@@ -1,0 +1,120 @@
+---
+import CategoryChip from '@components/CategoryChip.astro';
+import CategoryIcon from '@components/CategoryIcon.astro';
+import type { Article } from '@data/articles';
+import { getUi } from '@data/ui';
+import { formatDate, toIsoDate } from '@shared/format/date';
+import { type Locale, localizedPath } from '@shared/i18n/locale';
+
+interface Props {
+  article: Article;
+  lang: Locale;
+  /** Nivel del título según dónde se muestre la tarjeta (2 en el listado, 3 en "Sigue leyendo"). */
+  nivel?: 2 | 3;
+}
+
+const { article, lang, nivel = 2 } = Astro.props;
+const ui = getUi(lang);
+const Titulo = `h${nivel}` as const;
+const ruta = localizedPath(lang, `articles/${article.slug}/`);
+---
+
+<article class="tarjeta">
+  <div class={`miniatura cat-degradado chip-${article.category}`} aria-hidden="true">
+    <CategoryIcon categoria={article.category} size={40} />
+  </div>
+  <div class="cuerpo">
+    <Titulo class="titulo"><a href={ruta}>{article.title}</a></Titulo>
+    <p class="descripcion">{article.description}</p>
+    <p class="meta">
+      <CategoryChip categoria={article.category} lang={lang} />
+      <time datetime={toIsoDate(article.date)}>{formatDate(article.date, lang)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{article.minutes} {ui.article.minRead}</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .tarjeta {
+    position: relative;
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background: var(--color-superficie);
+    box-shadow: 0 1px 2px var(--color-sombra);
+  }
+
+  .tarjeta:hover {
+    border-color: var(--color-acento);
+  }
+
+  .miniatura {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 7rem;
+    height: 7rem;
+    border-radius: 0.6rem;
+  }
+
+  .cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .titulo {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  /* El enlace cubre toda la tarjeta, pero el texto sigue siendo un único enlace accesible. */
+  .titulo a {
+    color: var(--color-texto);
+    text-decoration: none;
+  }
+
+  .titulo a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .titulo a:hover {
+    text-decoration: underline;
+  }
+
+  .descripcion {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--color-texto-suave);
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    margin: 0.25rem 0 0;
+    color: var(--color-texto-suave);
+    font-size: 0.875rem;
+  }
+
+  @media (width < 36rem) {
+    .tarjeta {
+      flex-direction: column;
+    }
+
+    .miniatura {
+      width: 100%;
+      height: 5rem;
+    }
+  }
+</style>
