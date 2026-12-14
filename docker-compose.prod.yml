@@ -7,7 +7,7 @@ services:
         SITE_URL: ${SITE_URL:-}
     image: blog-personal:local
     ports:
-      - '8080:80'
+      - '${APP_PORT:-8082}:80'
     healthcheck:
       test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1${BASE_HREF:-/}health/']
       interval: 30s

@@ -39,12 +39,12 @@ const ruta = localizedPath(lang, `articles/${article.slug}/`);
   .tarjeta {
     position: relative;
     display: flex;
-    gap: 1.25rem;
-    padding: 1.25rem;
+    gap: var(--espacio-5);
+    padding: var(--espacio-5);
     border: 1px solid var(--color-borde);
     border-radius: var(--radio);
     background: var(--color-superficie);
-    box-shadow: 0 1px 2px var(--color-sombra);
+    box-shadow: var(--elevacion-sutil);
   }
 
   .tarjeta:hover {
@@ -57,13 +57,13 @@ const ruta = localizedPath(lang, `articles/${article.slug}/`);
     place-items: center;
     width: 7rem;
     height: 7rem;
-    border-radius: 0.6rem;
+    border-radius: var(--radio-control);
   }
 
   .cuerpo {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--espacio-1);
     min-width: 0;
   }
 
@@ -101,8 +101,8 @@ const ruta = localizedPath(lang, `articles/${article.slug}/`);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.6rem;
-    margin: 0.25rem 0 0;
+    gap: var(--espacio-1) var(--espacio-2);
+    margin: var(--espacio-1) 0 0;
     color: var(--color-texto-suave);
     font-size: 0.875rem;
   }

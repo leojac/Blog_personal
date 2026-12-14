@@ -1,0 +1,129 @@
+---
+/**
+ * Selección de una opción (Astro). Mismo HTML, clases y comportamiento que Select.tsx.
+ * El valor se lee con mountSelect(el).getValues()[0] y los cambios llegan con `select-change`.
+ */
+import { Check, ChevronDown, Search } from '@lucide/astro';
+import type { SelectOption } from '@shared/select/selectOptions';
+import '@styles/select.css';
+
+interface Props {
+  /** Único en la página; lo usa el `<label>`. */
+  id: string;
+  /** Etiqueta flotante sobre el borde. Sin ella, pasa `ariaLabel`. */
+  label?: string;
+  ariaLabel?: string;
+  options: readonly SelectOption[];
+  value?: string;
+  /** Estándar de diseño: todo filtro lleva buscador. Solo se omite en listas cortas que no son filtros. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  searchLabel?: string;
+  emptyText?: string;
+  placeholder?: string;
+  /** Alinea el panel al borde derecho (controles al final de una barra). */
+  alignEnd?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  label,
+  ariaLabel,
+  options,
+  value,
+  searchable = true,
+  searchPlaceholder = 'Buscar…',
+  searchLabel = label ? `Buscar ${label.toLowerCase()}` : 'Buscar en la lista',
+  emptyText = 'Sin resultados',
+  placeholder = '',
+  alignEnd = false,
+  class: clase,
+} = Astro.props;
+
+const listaId = `${id}-lista`;
+const elegida = options.find((opcion) => opcion.value === value);
+---
+
+<div
+  class:list={['select', { 'select-labeled': label, 'select-end': alignEnd }, clase]}
+  data-select
+  data-placeholder={placeholder}
+>
+  {
+    label && (
+      <label class="select-label" for={id}>
+        {label}
+      </label>
+    )
+  }
+  <button
+    id={id}
+    type="button"
+    class="select-trigger"
+    role="combobox"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={listaId}
+    aria-label={label ? undefined : ariaLabel}
+    data-select-trigger
+  >
+    <span class:list={['select-value', { 'is-placeholder': !elegida }]} data-select-value>
+      {elegida?.label ?? placeholder}
+    </span>
+    <span class="select-chevron" aria-hidden="true"><ChevronDown size={18} /></span>
+  </button>
+
+  <div class="select-panel" data-select-panel hidden>
+    {
+      searchable && (
+        <div class="select-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            role="searchbox"
+            aria-label={searchLabel}
+            aria-controls={listaId}
+            placeholder={searchPlaceholder}
+            autocomplete="off"
+            data-select-search
+          />
+        </div>
+      )
+    }
+    <ul
+      id={listaId}
+      class="select-list"
+      role="listbox"
+      tabindex={searchable ? -1 : 0}
+      aria-labelledby={label ? id : undefined}
+      aria-label={label ? undefined : ariaLabel}
+    >
+      {
+        options.map((opcion, indice) => (
+          <li
+            id={`${id}-opcion-${indice}`}
+            class="select-option"
+            role="option"
+            tabindex="-1"
+            aria-selected={opcion.value === value ? 'true' : 'false'}
+            data-value={opcion.value}
+            data-label={opcion.label}
+          >
+            <span>{opcion.label}</span>
+            <span class="select-icon-check" aria-hidden="true">
+              <Check size={16} />
+            </span>
+          </li>
+        ))
+      }
+      <li class="select-empty" role="presentation" data-select-empty hidden>{emptyText}</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  import { mountAllSelects } from '@shared/select/selectController';
+
+  mountAllSelects();
+</script>

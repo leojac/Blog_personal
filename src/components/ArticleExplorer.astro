@@ -1,6 +1,6 @@
 ---
 import ArticleCard from '@components/ArticleCard.astro';
-import CategoryIcon from '@components/CategoryIcon.astro';
+import MultiSelect from '@components/MultiSelect.astro';
 import type { Article } from '@data/articles';
 import { categories } from '@data/categories';
 import { getUi } from '@data/ui';
@@ -24,10 +24,10 @@ const indice: ArticleIndexItem[] = articles.map((article) => ({
   tags: article.tags,
 }));
 
-const categoriasConConteo = categories.map((categoria) => ({
-  id: categoria.id,
-  label: categoria.label[lang],
-  total: articles.filter((article) => article.category === categoria.id).length,
+// Opciones del filtro con su conteo: «Excel (3)».
+const opcionesCategoria = categories.map((categoria) => ({
+  value: categoria.id,
+  label: `${categoria.label[lang]} (${articles.filter((article) => article.category === categoria.id).length})`,
 }));
 ---
 
@@ -62,21 +62,17 @@ const categoriasConConteo = categories.map((categoria) => ({
   <aside class="filtros" aria-labelledby="titulo-filtros">
     <h2 id="titulo-filtros">{ui.filters.title}</h2>
     <div class="panel">
-      <fieldset>
-        <legend>{ui.filters.categories}</legend>
-        {
-          categoriasConConteo.map((categoria) => (
-            <label class="opcion">
-              <input type="checkbox" value={categoria.id} data-category />
-              <span class={`marca chip-${categoria.id}`} aria-hidden="true">
-                <CategoryIcon categoria={categoria.id} size={14} />
-              </span>
-              <span class="etiqueta">{categoria.label}</span>
-              <span class="total">{categoria.total}</span>
-            </label>
-          ))
-        }
-      </fieldset>
+      <MultiSelect
+        id={`filtro-categorias-${lang}`}
+        label={ui.filters.categories}
+        options={opcionesCategoria}
+        searchPlaceholder={ui.filters.search}
+        emptyText={ui.filters.noResults}
+        selectAllLabel={ui.filters.selectAll}
+        allLabel={ui.filters.all}
+        manyLabel={ui.filters.selected}
+        class="filtro-categorias"
+      />
       <button type="button" class="limpiar" data-clear>{ui.filters.clear}</button>
     </div>
   </aside>
@@ -86,7 +82,7 @@ const categoriasConConteo = categories.map((categoria) => ({
   .explorador {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 17rem;
-    gap: 2rem 3rem;
+    gap: var(--espacio-6) var(--espacio-7);
     align-items: start;
     padding-block: 2.5rem 0;
   }
@@ -146,72 +142,16 @@ const categoriasConConteo = categories.map((categoria) => ({
   .panel {
     display: grid;
     gap: 1rem;
-    padding: 1.25rem;
+    padding: var(--espacio-5);
     border: 1px solid var(--color-borde);
     border-radius: var(--radio);
     background: var(--color-superficie);
   }
 
-  fieldset {
-    display: grid;
-    gap: 0.35rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  legend {
-    margin-block-end: 0.5rem;
-    padding: 0;
-    color: var(--color-texto-suave);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .opcion {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.35rem 0.25rem;
-    border-radius: 0.5rem;
-    cursor: pointer;
-  }
-
-  .opcion:hover {
-    background: var(--color-superficie-2);
-  }
-
-  .opcion input {
-    width: 1.1rem;
-    height: 1.1rem;
-    accent-color: var(--color-acento);
-  }
-
-  .marca {
-    display: inline-grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 0.4rem;
-    background: var(--cat);
-    color: var(--cat-texto);
-  }
-
-  .etiqueta {
-    flex: 1;
-  }
-
-  .total {
-    color: var(--color-texto-suave);
-    font-size: 0.85rem;
-  }
-
   .limpiar {
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--color-borde);
-    border-radius: 0.5rem;
+    border-radius: var(--radio-control);
     background: transparent;
     color: var(--color-texto);
     font: inherit;
@@ -248,6 +188,7 @@ const categoriasConConteo = categories.map((categoria) => ({
     serializeFilters,
   } from '@shared/articles/filter';
   import { countLabel } from '@shared/format/template';
+  import { mountSelect, SELECT_CHANGE } from '@shared/select/selectController';
 
   const raiz = document.querySelector<HTMLElement>('[data-explorer]');
 
@@ -258,7 +199,8 @@ const categoriasConConteo = categories.map((categoria) => ({
       other: raiz.dataset.countOther ?? '{n}',
     };
     const elementos = Array.from(raiz.querySelectorAll<HTMLElement>('[data-article-id]'));
-    const casillas = Array.from(raiz.querySelectorAll<HTMLInputElement>('input[data-category]'));
+    const filtroCategorias = raiz.querySelector<HTMLElement>('.filtro-categorias');
+    const categorias = filtroCategorias ? mountSelect(filtroCategorias) : undefined;
     const entrada = document.querySelector<HTMLInputElement>('[data-search-input]');
     const contador = raiz.querySelector<HTMLElement>('[data-count]');
     const vacio = raiz.querySelector<HTMLElement>('[data-empty]');
@@ -266,7 +208,7 @@ const categoriasConConteo = categories.map((categoria) => ({
 
     const leerFiltros = (): ArticleFilters => ({
       query: entrada?.value ?? '',
-      categories: casillas.filter((casilla) => casilla.checked).map((casilla) => casilla.value),
+      categories: categorias?.getValues() ?? [],
     });
 
     const aplicar = (): void => {
@@ -282,10 +224,8 @@ const categoriasConConteo = categories.map((categoria) => ({
 
     const inicial = parseFilters(location.search);
     if (entrada) entrada.value = inicial.query;
-    casillas.forEach((casilla) => {
-      casilla.checked = inicial.categories.includes(casilla.value);
-      casilla.addEventListener('change', aplicar);
-    });
+    categorias?.setValues(inicial.categories);
+    filtroCategorias?.addEventListener(SELECT_CHANGE, aplicar);
     entrada?.addEventListener('input', aplicar);
     entrada?.form?.addEventListener('submit', (evento) => {
       evento.preventDefault();
@@ -293,9 +233,7 @@ const categoriasConConteo = categories.map((categoria) => ({
     });
     limpiar?.addEventListener('click', () => {
       if (entrada) entrada.value = '';
-      casillas.forEach((casilla) => {
-        casilla.checked = false;
-      });
+      categorias?.setValues([]);
       aplicar();
     });
 

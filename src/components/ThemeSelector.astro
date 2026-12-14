@@ -1,0 +1,63 @@
+---
+/**
+ * Tema de color con el Select del estándar. Excepción documentada: no es un filtro y tiene 3
+ * opciones fijas, así que va sin buscador.
+ */
+import Select from '@components/Select.astro';
+
+interface Props {
+  label: string;
+  system: string;
+  light: string;
+  dark: string;
+}
+
+const { label, system, light, dark } = Astro.props;
+const opciones = [
+  { value: 'sistema', label: system },
+  { value: 'claro', label: light },
+  { value: 'oscuro', label: dark },
+];
+---
+
+<Select
+  id="selector-tema"
+  ariaLabel={label}
+  options={opciones}
+  value="sistema"
+  searchable={false}
+  alignEnd
+  class="tema"
+/>
+
+<style>
+  .tema {
+    width: 8.5rem;
+  }
+</style>
+
+<script>
+  import { mountSelect, SELECT_CHANGE } from '@shared/select/selectController';
+  import { getStorage, isTheme, readStoredTheme, saveTheme } from '@shared/theme/theme';
+
+  const root = document.documentElement;
+  const almacenamiento = getStorage();
+  const elemento = document.querySelector<HTMLElement>('.tema[data-select]');
+
+  if (elemento) {
+    const selector = mountSelect(elemento);
+    selector.setValues([readStoredTheme(almacenamiento) ?? 'sistema']);
+    elemento.addEventListener(SELECT_CHANGE, () => {
+      const [preferencia] = selector.getValues();
+      if (!isTheme(preferencia)) return;
+
+      if (preferencia === 'sistema') {
+        root.removeAttribute('data-tema');
+      } else {
+        root.dataset.tema = preferencia;
+      }
+
+      saveTheme(almacenamiento, preferencia);
+    });
+  }
+</script>

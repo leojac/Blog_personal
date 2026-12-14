@@ -14,7 +14,7 @@ git init            # necesario para que Husky instale los hooks
 npm install         # genera package-lock.json: súbelo a Git
 npm run format      # una sola vez: normaliza el formato de los archivos iniciales
 npm run verify      # lint + estilos + formato + tipos + pruebas + build + presupuesto
-npm run dev         # http://localhost:4321
+npm run dev         # http://localhost:4322 (DEV_PORT)
 ```
 
 ## Scripts
@@ -76,14 +76,19 @@ Ver `.env.example`. Son solo de build y **no contienen secretos**.
 
 ## Despliegue
 
+Puertos (se cambian en `.env`, ver `.env.example`): `DEV_PORT=4322` para `npm run dev`/`preview` y
+`APP_PORT=8082` para el contenedor de `docker-compose.prod.yml`. Son los asignados a este proyecto en la
+tabla de puertos de los estándares, así que puede correr a la vez que los demás.
+
 Con Docker (multi-stage, imagen final solo con `dist/` sobre Nginx):
 
 ```bash
 docker build --build-arg BASE_HREF=/mi-blog/ -t blog-personal:1.0.0 .
-docker run --rm -p 8080:80 blog-personal:1.0.0   # http://localhost:8080/mi-blog/health/
+docker run --rm -p 8082:80 blog-personal:1.0.0   # http://localhost:8082/mi-blog/health/
 ```
 
-`docker-compose.prod.yml` hace lo mismo para probar en local. El `BASE_HREF` del build y el de la ruta
+`docker compose -f docker-compose.prod.yml up --build` hace lo mismo para probar en local, en
+`http://localhost:8082` (o el `APP_PORT` de tu `.env`). El `BASE_HREF` del build y el de la ruta
 publicada deben coincidir. En GitHub Pages, Netlify o Cloudflare Pages Docker no es necesario: `verify`
 sigue aplicando en CI.
 

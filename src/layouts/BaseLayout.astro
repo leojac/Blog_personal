@@ -52,17 +52,16 @@ const alternatePath = otroIdioma ? alternates[otroIdioma] : undefined;
     <!-- Se ejecuta antes de pintar para evitar el parpadeo de tema. La lógica probada vive en shared/theme. -->
     <script is:inline>
       (function () {
+        const root = document.documentElement;
         try {
           const guardado = localStorage.getItem('tema');
-          const tema =
-            guardado === 'claro' || guardado === 'oscuro'
-              ? guardado
-              : matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'oscuro'
-                : 'claro';
-          document.documentElement.dataset.tema = tema;
+          if (guardado === 'claro' || guardado === 'oscuro') {
+            root.dataset.tema = guardado;
+          } else {
+            root.removeAttribute('data-tema');
+          }
         } catch {
-          /* sin almacenamiento: se usa la preferencia del sistema vía CSS */
+          root.removeAttribute('data-tema');
         }
       })();
     </script>

@@ -1,0 +1,159 @@
+---
+/**
+ * Selección múltiple con casillas (Astro). Mismo HTML, clases y comportamiento que
+ * MultiSelect.tsx. Los valores se leen con mountSelect(el).getValues() y los cambios llegan con
+ * el evento `select-change` ({ detail: { values } }).
+ */
+import { Check, ChevronDown, Minus, Search } from '@lucide/astro';
+import { summarize, type SelectOption } from '@shared/select/selectOptions';
+import '@styles/select.css';
+
+interface Props {
+  /** Único en la página; lo usa el `<label>`. */
+  id: string;
+  label: string;
+  options: readonly SelectOption[];
+  values?: readonly string[];
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  searchLabel?: string;
+  emptyText?: string;
+  /** Fila «Seleccionar todo»; actúa sobre lo que deja ver el buscador. */
+  selectAll?: boolean;
+  selectAllLabel?: string;
+  /** Texto del botón sin filtro (ninguna o todas): «Todos», «Todas», «All». */
+  allLabel?: string;
+  /** Varias marcadas; `{n}` se cambia por el número: «{n} seleccionadas». */
+  manyLabel?: string;
+  alignEnd?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  label,
+  options,
+  values = [],
+  searchable = true,
+  searchPlaceholder = 'Buscar…',
+  searchLabel = `Buscar ${label.toLowerCase()}`,
+  emptyText = 'Sin resultados',
+  selectAll = true,
+  selectAllLabel = 'Seleccionar todo',
+  allLabel = 'Todos',
+  manyLabel = '{n} seleccionadas',
+  alignEnd = false,
+  class: clase,
+} = Astro.props;
+
+const listaId = `${id}-lista`;
+const marcados = new Set(values);
+const resumen = summarize(options, values, {
+  all: allLabel,
+  many: (n) => manyLabel.replace('{n}', String(n)),
+});
+---
+
+<div
+  class:list={['select', 'select-labeled', { 'select-end': alignEnd }, clase]}
+  data-select
+  data-multiple
+  data-all-label={allLabel}
+  data-many-label={manyLabel}
+>
+  <label class="select-label" for={id}>{label}</label>
+  <button
+    id={id}
+    type="button"
+    class="select-trigger"
+    role="combobox"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={listaId}
+    data-select-trigger
+  >
+    <span class="select-value" data-select-value>{resumen}</span>
+    <span class="select-chevron" aria-hidden="true"><ChevronDown size={18} /></span>
+  </button>
+
+  <div class="select-panel" data-select-panel hidden>
+    {
+      searchable && (
+        <div class="select-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            role="searchbox"
+            aria-label={searchLabel}
+            aria-controls={listaId}
+            placeholder={searchPlaceholder}
+            autocomplete="off"
+            data-select-search
+          />
+        </div>
+      )
+    }
+    <ul
+      id={listaId}
+      class="select-list"
+      role="listbox"
+      aria-multiselectable="true"
+      tabindex={searchable ? -1 : 0}
+      aria-labelledby={id}
+    >
+      {
+        selectAll && (
+          <li
+            id={`${id}-todo`}
+            class="select-option select-option-check"
+            role="option"
+            tabindex="-1"
+            aria-selected="false"
+            data-select-all
+          >
+            <span class="select-check" data-state="none" aria-hidden="true">
+              <span class="select-icon-check">
+                <Check size={14} stroke-width={3} />
+              </span>
+              <span class="select-icon-minus">
+                <Minus size={14} stroke-width={3} />
+              </span>
+            </span>
+            <span>{selectAllLabel}</span>
+          </li>
+        )
+      }
+      {
+        options.map((opcion, indice) => (
+          <li
+            id={`${id}-opcion-${indice}`}
+            class="select-option select-option-check"
+            role="option"
+            tabindex="-1"
+            aria-selected={marcados.has(opcion.value) ? 'true' : 'false'}
+            data-value={opcion.value}
+            data-label={opcion.label}
+          >
+            <span
+              class="select-check"
+              data-state={marcados.has(opcion.value) ? 'all' : 'none'}
+              aria-hidden="true"
+            >
+              <span class="select-icon-check">
+                <Check size={14} stroke-width={3} />
+              </span>
+            </span>
+            <span>{opcion.label}</span>
+          </li>
+        ))
+      }
+      <li class="select-empty" role="presentation" data-select-empty hidden>{emptyText}</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  import { mountAllSelects } from '@shared/select/selectController';
+
+  mountAllSelects();
+</script>

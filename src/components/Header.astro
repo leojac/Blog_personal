@@ -1,7 +1,7 @@
 ---
 import { House, Languages, Search } from '@lucide/astro';
 import GithubIcon from '@components/icons/GithubIcon.astro';
-import ThemeToggle from '@components/ThemeToggle.astro';
+import ThemeSelector from '@components/ThemeSelector.astro';
 import { siteConfig } from '@data/site';
 import { getUi } from '@data/ui';
 import { type Locale, localizedPath, otherLocale } from '@shared/i18n/locale';
@@ -51,7 +51,12 @@ const rutaOtroIdioma = alternatePath ?? localizedPath(otro);
       <GithubIcon size={22} />
     </a>
 
-    <ThemeToggle label={ui.nav.theme} />
+    <ThemeSelector
+      label={ui.nav.theme.label}
+      system={ui.nav.theme.system}
+      light={ui.nav.theme.light}
+      dark={ui.nav.theme.dark}
+    />
 
     <a class="idioma" href={rutaOtroIdioma} hreflang={otro} lang={otro} title={ui.nav.language}>
       <Languages size={18} />
@@ -73,8 +78,8 @@ const rutaOtroIdioma = alternatePath ?? localizedPath(otro);
   .cabecera-interior {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding-block: 0.75rem;
+    gap: var(--espacio-3);
+    padding-block: var(--espacio-3);
   }
 
   .boton-icono {
@@ -100,16 +105,16 @@ const rutaOtroIdioma = alternatePath ?? localizedPath(otro);
   .busqueda input {
     width: 100%;
     height: 2.5rem;
-    padding: 0 2.75rem 0 0.9rem;
-    border: 1px solid transparent;
-    border-radius: 0.5rem;
+    padding-inline: var(--espacio-3) 2.75rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-control);
     background: var(--color-campo);
-    color: #16171d;
+    color: var(--color-texto);
     font: inherit;
   }
 
   .busqueda input::placeholder {
-    color: #6a6c7c;
+    color: var(--color-texto-suave);
   }
 
   .busqueda-enviar {
@@ -121,17 +126,17 @@ const rutaOtroIdioma = alternatePath ?? localizedPath(otro);
     width: 2.5rem;
     border: 0;
     background: none;
-    color: #16171d;
+    color: var(--color-texto);
     cursor: pointer;
   }
 
   .idioma {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--espacio-1);
     height: 2.5rem;
-    padding-inline: 0.8rem;
-    border-radius: 0.5rem;
+    padding-inline: var(--espacio-3);
+    border-radius: var(--radio-control);
     background: var(--color-superficie-2);
     color: var(--color-texto);
     font-size: 0.9rem;

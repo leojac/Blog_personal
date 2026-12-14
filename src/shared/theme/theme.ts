@@ -1,5 +1,6 @@
-export const THEMES = ['claro', 'oscuro'] as const;
+export const THEMES = ['sistema', 'claro', 'oscuro'] as const;
 export type Theme = (typeof THEMES)[number];
+export type ResolvedTheme = Exclude<Theme, 'sistema'>;
 export const THEME_KEY = 'tema';
 
 export function isTheme(value: unknown): value is Theme {
@@ -7,12 +8,12 @@ export function isTheme(value: unknown): value is Theme {
 }
 
 /** Preferencia guardada si es válida; si no, la del sistema. */
-export function resolveTheme(stored: unknown, prefersDark: boolean): Theme {
-  if (isTheme(stored)) return stored;
+export function resolveTheme(stored: unknown, prefersDark: boolean): ResolvedTheme {
+  if (stored === 'claro' || stored === 'oscuro') return stored;
   return prefersDark ? 'oscuro' : 'claro';
 }
 
-export function nextTheme(theme: Theme): Theme {
+export function nextTheme(theme: ResolvedTheme): ResolvedTheme {
   return theme === 'oscuro' ? 'claro' : 'oscuro';
 }
 

@@ -4,10 +4,24 @@ import type { CountLabels } from '@shared/format/template';
 export interface Ui {
   languageName: string;
   skip: string;
-  nav: { home: string; github: string; theme: string; language: string };
+  nav: {
+    home: string;
+    github: string;
+    theme: { label: string; system: string; light: string; dark: string };
+    language: string;
+  };
   search: { label: string; placeholder: string; submit: string };
   home: { title: string; description: string; count: CountLabels; empty: string };
-  filters: { title: string; categories: string; clear: string };
+  filters: {
+    title: string;
+    categories: string;
+    clear: string;
+    all: string;
+    selected: string;
+    selectAll: string;
+    search: string;
+    noResults: string;
+  };
   article: { back: string; minRead: string; related: string };
   notFound: { title: string; description: string; body: string; home: string };
   footer: { text: string };
@@ -20,7 +34,7 @@ export const ui: Record<Locale, Ui> = {
     nav: {
       home: 'Ir al inicio',
       github: 'Perfil de GitHub',
-      theme: 'Cambiar tema claro u oscuro',
+      theme: { label: 'Tema de color', system: 'Sistema', light: 'Claro', dark: 'Oscuro' },
       language: 'Cambiar idioma',
     },
     search: {
@@ -35,7 +49,16 @@ export const ui: Record<Locale, Ui> = {
       count: { one: '{n} artículo', other: '{n} artículos' },
       empty: 'No encontramos artículos con esos filtros. Prueba con otra búsqueda.',
     },
-    filters: { title: 'Filtros', categories: 'Categorías', clear: 'Limpiar filtros' },
+    filters: {
+      title: 'Filtros',
+      categories: 'Categorías',
+      clear: 'Limpiar filtros',
+      all: 'Todas',
+      selected: '{n} seleccionadas',
+      selectAll: 'Seleccionar todo',
+      search: 'Buscar categoría…',
+      noResults: 'Sin resultados',
+    },
     article: {
       back: 'Volver a los artículos',
       minRead: 'min de lectura',
@@ -55,7 +78,7 @@ export const ui: Record<Locale, Ui> = {
     nav: {
       home: 'Go to home',
       github: 'GitHub profile',
-      theme: 'Switch light or dark theme',
+      theme: { label: 'Color theme', system: 'System', light: 'Light', dark: 'Dark' },
       language: 'Change language',
     },
     search: {
@@ -70,7 +93,16 @@ export const ui: Record<Locale, Ui> = {
       count: { one: '{n} article', other: '{n} articles' },
       empty: 'No articles match those filters. Try a different search.',
     },
-    filters: { title: 'Filters', categories: 'Categories', clear: 'Clear filters' },
+    filters: {
+      title: 'Filters',
+      categories: 'Categories',
+      clear: 'Clear filters',
+      all: 'All',
+      selected: '{n} selected',
+      selectAll: 'Select all',
+      search: 'Search category…',
+      noResults: 'No results',
+    },
     article: { back: 'Back to articles', minRead: 'min read', related: 'Keep reading' },
     notFound: {
       title: 'Page not found',
