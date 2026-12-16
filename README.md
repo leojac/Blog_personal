@@ -99,3 +99,9 @@ sigue aplicando en CI.
 - Las miniaturas y portadas son degradados con iconos Lucide (no hay imágenes que optimizar). Si añades
   imágenes, ponlas en `src/assets/` y úsalas con `<Image />`.
 - El filtro de la portada necesita JavaScript; sin él se ve la lista completa.
+
+## Dependencias
+
+`package.json` reemplaza `css-what` y `css-select` dentro de `svgo` (los trae Astro) porque las versiones
+que pide tienen avisos de seguridad. Se quita cuando `svgo` las actualice: borra `overrides`, corre
+`npm install` y comprueba que `npm audit` siga en 0. El lockfile se genera con Node 22 y su npm 10.
